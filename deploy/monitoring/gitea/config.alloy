@@ -1,0 +1,43 @@
+// Grafana Alloy in Gitea's container: Gitea logs only to the journal (app.ini [log] MODE = console), so this reads
+// gitea.service from there and pushes it through the stack's push gate (port 3101, Basic Auth, user gitea), the way
+// the desk buddy does. gitea-alloy.sh puts this file at /etc/alloy/config.alloy with the gate's address filled in.
+
+loki.source.journal "gitea" {
+  matches    = "_SYSTEMD_UNIT=gitea.service"
+  max_age    = "12h"
+  labels     = { app = "gitea", host = "gitea", source = "gitea" }
+  forward_to = [loki.process.gitea.receiver]
+}
+
+loki.process "gitea" {
+  // An act_runner asks every 15 s for jobs, runners and stopwatches; those answered lines would be nearly all of
+  // the log (about 17 000 a day). Only successful ones go; a failing poll still arrives.
+  stage.drop {
+    expression          = `router: completed (GET|POST) /api/(v1|actions)/\S+ for DROP_POLLER:\d+, 200 OK`
+    drop_counter_reason = "runner_poll"
+  }
+
+  // Gitea writes its level as one letter in brackets: [T] [D] [I] [W] [E] [F]. Named like the other apps' level.
+  stage.regex {
+    expression = `\[(?P<letter>[TDIWEF])\]`
+  }
+  stage.template {
+    source   = "level"
+    template = `{{ if eq .letter "T" }}debug{{ else if eq .letter "D" }}debug{{ else if eq .letter "W" }}warning{{ else if eq .letter "E" }}error{{ else if eq .letter "F" }}critical{{ else }}info{{ end }}`
+  }
+  stage.labels {
+    values = { level = "" }
+  }
+
+  forward_to = [loki.write.gate.receiver]
+}
+
+loki.write "gate" {
+  endpoint {
+    url = "PUSH_URL"
+    basic_auth {
+      username      = "gitea"
+      password_file = "/etc/alloy/loki-push.password"
+    }
+  }
+}

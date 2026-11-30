@@ -168,7 +168,13 @@ GITEA_TARGET=<Adresse von Gitea>:3000 /root/monitoring/proxmox-lxc.sh
 
 Ob es klappt, zeigt `http://monitoring:9090/targets` beim Job `gitea`; von Hand im Container: `curl -s -H "Authorization: Bearer $(cat /opt/monitoring/prometheus/gitea.token)" http://<Adresse>:3000/metrics | grep ^gitea_repositories`. Liegt Gitea in einem anderen Subnetz als der Container, muss der Router zwischen beiden vermitteln; antwortet `curl` nicht, liegt es daran oder an einer Firewall, nicht an Gitea.
 
-Logs sind freiwillig: Gitea selbst schickt nichts an Loki. Ein Sammler auf Giteas Rechner (etwa Grafana Alloy oder Promtail) liest sein Log und schickt es wie der Desk Buddy über das Push-Tor (Port 3101, Passwort mit `loki-push-user.sh gitea`), mit den Labels `app="gitea"` und `level`.
+Gitea selbst schickt nichts an Loki und schreibt mit `[log] MODE = console` nur ins Journal. Grafana Alloy in Giteas Container liest dort `gitea.service` (`gitea/config.alloy`) und schickt es wie der Desk Buddy über das Push-Tor (Port 3101, Benutzer `gitea`), mit den Labels `app="gitea"`, `host`, `source` und `level` (aus Giteas `[I]`, `[W]`, `[E]` …). Die erfolgreichen Abfragen des Actions-Runners (`DROP_POLLER`, alle 15 s, sonst fast das ganze Log) bleiben draußen; scheitert eine, kommt sie an. Auf dem Proxmox-Host, der beide Container hat:
+
+```sh
+GITEA_CT=118 MONITORING_CT=110 /root/monitoring/gitea-alloy.sh
+```
+
+Das Skript installiert Alloy aus Grafanas apt-Quelle, holt einmal ein Passwort von `loki-push-user.sh gitea` (`/etc/alloy/loki-push.password`, nur für root und alloy lesbar) und schreibt die Konfiguration; ein zweiter Lauf behält das Passwort (`--new-password` macht ein neues). Gitea muss dafür nicht neu starten.
 
 ## Desk Buddy und andere Geräte im Heimnetz
 

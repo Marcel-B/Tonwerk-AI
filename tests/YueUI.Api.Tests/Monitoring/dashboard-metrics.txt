@@ -1,0 +1,21 @@
+# Metric names the dashboard tonwerk.json in the monitoring repository (gitea.idsrv.info/Marcel/monitoring) reads.
+# Copied from it when the stack moved out of this repository; add a name here when the dashboard starts reading one.
+dotnet_gc_heap_bytes
+process_resident_memory_bytes
+tonwerk_backup_last_success_timestamp_seconds
+tonwerk_claude_tokens_total
+tonwerk_disk_free_bytes
+tonwerk_disk_size_bytes
+tonwerk_idle_seconds
+tonwerk_job_duration_seconds
+tonwerk_jobs
+tonwerk_jobs_finished_total
+tonwerk_log_lines_total
+tonwerk_loki_last_sent_timestamp_seconds
+tonwerk_loki_lines_dropped_total
+tonwerk_loki_shipping
+tonwerk_machine_up
+tonwerk_memory_holder
+tonwerk_queue_jobs
+tonwerk_synthesis_rate
+tonwerk_worker_state

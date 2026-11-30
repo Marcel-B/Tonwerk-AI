@@ -184,12 +184,13 @@ public sealed class MonitoringTests : IDisposable
     [Fact]
     public async Task Every_metric_the_dashboard_reads_is_written()
     {
-        var dashboard = File.ReadAllText(Path.Combine(OpenApiTests.RepositoryRoot(), "deploy", "monitoring", "grafana", "dashboards", "tonwerk.json"));
+        // The dashboard lives in the monitoring repository; this list holds the names it reads.
+        var names = File.ReadAllLines(Path.Combine(OpenApiTests.RepositoryRoot(), "tests", "YueUI.Api.Tests", "Monitoring", "dashboard-metrics.txt"))
+            .Where(line => line.Length > 0 && !line.StartsWith('#'))
+            .ToList();
         var text = await Metrics();
 
-        var names = System.Text.RegularExpressions.Regex.Matches(dashboard, @"\b(tonwerk_[a-z_]+|process_[a-z_]+|dotnet_[a-z_]+)")
-            .Select(match => System.Text.RegularExpressions.Regex.Replace(match.Value, "_(bucket|sum|count)$", ""))
-            .Distinct();
+        Assert.NotEmpty(names);
         Assert.All(names, name => Assert.Contains($"# TYPE {name} ", text));
     }
 

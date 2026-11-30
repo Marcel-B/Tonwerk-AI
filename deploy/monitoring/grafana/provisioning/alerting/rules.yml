@@ -429,9 +429,12 @@ groups:
               refId: A
               # The count of remembered daily balances grows by one a day. Only accounts that existed 48 hours ago
               # (a new one would otherwise fire on its first day) and whose last fetch did not fail: that has
-              # its own panel, and two alarms for one cause help nobody.
+              # its own panel, and two alarms for one cause help nobody. Growth is max minus min across every
+              # instance rather than increase() per series: when the target moved (Rust version, 2026-11-30) the
+              # new instance's series had no history and increase() read 0 for every account.
               expr: >-
-                increase(finanzomat_bankkonto_verlauf_tage{app="finanzomat"}[48h])
+                (max by (app, bank, konto) (max_over_time(finanzomat_bankkonto_verlauf_tage{app="finanzomat"}[48h]))
+                - min by (app, bank, konto) (min_over_time(finanzomat_bankkonto_verlauf_tage{app="finanzomat"}[48h])))
                 and on (app, bank, konto) (finanzomat_bankkonto_verlauf_tage{app="finanzomat"} offset 48h)
                 unless on (app, bank, konto) (finanzomat_bankkonto_fehler{app="finanzomat"} == 1)
               instant: true
@@ -459,9 +462,11 @@ groups:
             model:
               refId: A
               # As above, with 4 days since no prices come at the weekend. The depot fetch reports its failure
-              # and a pending approval in the ING app without labels, for all depots at once.
+              # and a pending approval in the ING app without labels, for all depots at once. Growth across
+              # instances as above.
               expr: >-
-                increase(finanzomat_depot_verlauf_tage{app="finanzomat"}[96h])
+                (max by (app, bank, depot) (max_over_time(finanzomat_depot_verlauf_tage{app="finanzomat"}[96h]))
+                - min by (app, bank, depot) (min_over_time(finanzomat_depot_verlauf_tage{app="finanzomat"}[96h])))
                 and on (app, bank, depot) (finanzomat_depot_verlauf_tage{app="finanzomat"} offset 96h)
                 unless on (app) (finanzomat_depot_fehler{app="finanzomat"} == 1 or finanzomat_depot_freigabe_noetig{app="finanzomat"} == 1)
               instant: true

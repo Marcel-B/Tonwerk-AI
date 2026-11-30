@@ -226,7 +226,7 @@ builder.Services.AddSingleton<LogReport>();
 builder.Services.AddSingleton<YueUI.Api.Storage.StorageScanner>();
 
 // Metrics for Prometheus (GET /metrics) and the log for Loki, collected by a monitoring stack on another machine
-// (deploy/monitoring/); shipping to Loki is off until Monitoring:Loki:Url is set.
+// (the monitoring repository); shipping to Loki is off until Monitoring:Loki:Url is set.
 builder.Services.Configure<MonitoringOptions>(builder.Configuration.GetSection(MonitoringOptions.Section));
 builder.Services.AddSingleton<JobMetrics>();
 builder.Services.AddHostedService(services => services.GetRequiredService<JobMetrics>());

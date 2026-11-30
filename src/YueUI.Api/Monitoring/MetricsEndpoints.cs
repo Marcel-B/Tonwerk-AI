@@ -10,7 +10,7 @@ namespace YueUI.Api.Monitoring;
 
 /// <summary>
 /// <c>GET /metrics</c> in Prometheus' text format, written by hand: a few dozen series do not need a client library,
-/// and the names stay what the dashboard in <c>deploy/monitoring/</c> expects.
+/// and the names stay what the dashboard <c>tonwerk.json</c> in the monitoring repository expects (<c>tests/…/Monitoring/dashboard-metrics.txt</c>).
 /// </summary>
 public static class MetricsEndpoints
 {

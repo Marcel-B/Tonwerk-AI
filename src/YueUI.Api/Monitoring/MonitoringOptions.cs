@@ -2,7 +2,7 @@ namespace YueUI.Api.Monitoring;
 
 /// <summary>Metrics for Prometheus and logs for Loki, configured under <c>Monitoring</c>.</summary>
 /// <remarks>
-/// The monitoring stack itself (Prometheus, Loki, Grafana; <c>deploy/monitoring/</c>) runs on another machine reached
+/// The monitoring stack itself (Prometheus, Loki, Grafana; the repository Marcel/monitoring in Marcel's Gitea) runs on another machine reached
 /// over Tailscale, never on the Mac: its memory belongs to the models.
 /// </remarks>
 public sealed class MonitoringOptions

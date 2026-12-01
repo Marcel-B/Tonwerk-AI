@@ -10,10 +10,10 @@ loki.source.journal "gitea" {
 }
 
 loki.process "gitea" {
-  // An act_runner asks every 15 s for jobs, runners and stopwatches; those answered lines would be nearly all of
-  // the log (about 17 000 a day). Only successful ones go; a failing poll still arrives.
+  // An act_runner (or a client on that host) polls jobs, runners, stopwatches and notifications every 10 to 15 s;
+  // those answered lines would be nearly all of the log. Only its successful ones go; a failing poll still arrives.
   stage.drop {
-    expression          = `router: completed (GET|POST) /api/(v1|actions)/\S+ for DROP_POLLER:\d+, 200 OK`
+    expression          = `router: completed (GET|POST) \S+ for DROP_POLLER:\d+, 200 OK`
     drop_counter_reason = "runner_poll"
   }
 

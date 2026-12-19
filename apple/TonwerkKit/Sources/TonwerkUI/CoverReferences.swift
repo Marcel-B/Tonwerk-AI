@@ -155,7 +155,7 @@ extension AppModel {
         request.httpMethod = "POST"
         request.timeoutInterval = 120
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        let (data, response) = try await URLSession.shared.upload(for: request, from: body)
+        let (data, response) = try await ServerSession.shared.upload(for: request, from: body)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard accept.contains(status) else {
             throw ServerError(problem: ServerError.text(of: data) ?? String(localized: "Der Server antwortete \(status)."))
@@ -322,7 +322,7 @@ struct ReferencePicture: View {
             if let data, let image = CoverPhoto.image(data) {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             } else if let url {
-                AsyncImage(url: url) { picture in
+                AsyncImage(url: ServerSession.shared.media(url)) { picture in
                     picture.resizable().scaledToFill()
                 } placeholder: {
                     ProgressView()

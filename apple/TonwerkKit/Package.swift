@@ -30,6 +30,7 @@ let package = Package(
                 "TonwerkAPI",
                 .product(name: "OpenAPIRuntime", package: "swift-openapi-runtime"),
                 .product(name: "OpenAPIURLSession", package: "swift-openapi-urlsession"),
+                .product(name: "HTTPTypes", package: "swift-http-types"),
             ],
             // The demo server's library, playlists, score and three songs synthesized for it (DemoServer.swift).
             resources: [.copy("Demo")]

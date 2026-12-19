@@ -92,7 +92,7 @@ struct ImageViewerView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
-                    AsyncImage(url: image.url) { picture in
+                    AsyncImage(url: ServerSession.shared.media(image.url)) { picture in
                         picture.resizable().scaledToFit()
                     } placeholder: {
                         ProgressView().frame(maxWidth: .infinity, minHeight: 240)

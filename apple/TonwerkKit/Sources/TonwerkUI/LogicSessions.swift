@@ -192,7 +192,7 @@ extension AppModel {
             var request = URLRequest(url: url)
             request.httpMethod = "POST"
             request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-            let (answer, response) = try await URLSession.shared.upload(for: request, from: body)
+            let (answer, response) = try await ServerSession.shared.upload(for: request, from: body)
             guard (response as? HTTPURLResponse)?.statusCode == 201 else {
                 throw ServerError(problem: ServerError.text(of: answer) ?? String(localized: "Die Sitzung wurde nicht gespeichert."))
             }

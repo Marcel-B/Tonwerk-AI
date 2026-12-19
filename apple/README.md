@@ -56,6 +56,22 @@ Verschlüsselung (`ITSAppUsesNonExemptEncryption = NO`, nur HTTPS) und das Priva
 sind gesetzt, App Store Connect fragt danach nicht mehr. Der Mac-Build signiert ad hoc und geht so nicht über TestFlight;
 er bleibt ein lokaler Build.
 
+## Anmeldung
+
+Der neue Tonwerk-Server (Rust, Gitea `Marcel/tonwerk-ai`) verlangt nach einer Übergangszeit ein Token des Identity
+Servers. Die App fragt deshalb bei jeder Verbindung `GET /api/login`: Antwortet der Server mit Issuer, Client-ID und
+Scopes, meldet sie sich an (Authorization Code mit PKCE in einem `ASWebAuthenticationSession`-Fenster, Redirect
+`de.bvelop.tonwerk.ai:/oauth/callback`). Das Refresh Token liegt in der Keychain (nur dieses Gerät); das Access Token
+wird vor dem Ablauf erneuert. Antwortet der Server mit 404, wie der C#-Server, der den Pfad nicht kennt, geht alles
+ohne Token weiter wie bisher.
+
+Mit Token tragen alle Aufrufe `Authorization: Bearer …`, auch das Ereignis-Abo, dazu `X-CSRF: 1`; nur Aufrufe an den
+eingestellten Server bekommen es. Audio, Cover und Videos, die AVPlayer und `AsyncImage` selbst laden, bekommen das
+Token als `?access_token=`. Den Weg geht `ServerSession` in TonwerkKit, nicht `URLSession.shared`.
+
+Abmelden steht in den Einstellungen. Ad hoc signiert (eigener Mac-Build aus Xcode) kann macOS bei jedem neuen Build
+einmal nach dem Schlüsselbund fragen; die Releases sind mit Developer ID signiert und fragen nicht.
+
 ## Demo ohne Server
 
 Auf dem Startbildschirm führt „Ohne Server ausprobieren“ in eine eingebaute Beispielbibliothek (drei kurze, eigens

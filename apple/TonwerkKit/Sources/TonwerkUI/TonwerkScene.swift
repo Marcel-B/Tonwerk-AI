@@ -43,13 +43,15 @@ public struct TonwerkScene: Scene {
     }
 }
 
-/// The address once, then the app.
+/// The address once, the login when the server asks for one, then the app.
 struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         if model.server == nil {
             SetupView()
+        } else if case .required = model.login {
+            SignInView()
         } else {
             MainView()
         }

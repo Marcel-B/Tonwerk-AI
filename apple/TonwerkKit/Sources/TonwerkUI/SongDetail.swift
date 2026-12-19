@@ -276,7 +276,7 @@ extension AppModel {
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(["quality": "full"])
-        let (answer, response) = try await URLSession.shared.data(for: request)
+        let (answer, response) = try await ServerSession.shared.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 202 else {
             throw ServerError(problem: ServerError.text(of: answer) ?? String(localized: "Der Server antwortete \(status)."))

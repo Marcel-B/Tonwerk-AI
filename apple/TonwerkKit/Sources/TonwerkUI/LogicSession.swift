@@ -575,7 +575,7 @@ extension AppModel {
 
     func logicMixer() async -> LogicMixer? {
         guard let server,
-              let (data, _) = try? await URLSession.shared.data(from: server.appending(path: "api/logic/synths/mixer")),
+              let (data, _) = try? await ServerSession.shared.data(from: server.appending(path: "api/logic/synths/mixer")),
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
         else { return nil }
         return LogicMixer(json: object["settings"])
@@ -594,13 +594,13 @@ extension AppModel {
         request.httpMethod = "PUT"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: ["settings": settings])
-        _ = try? await URLSession.shared.data(for: request)
+        _ = try? await ServerSession.shared.data(for: request)
     }
 
     /// The song's FLAC in the temporary folder, for the recording lane.
     func downloadAudio(of song: Song) async throws -> URL {
         guard let server else { throw ServerError(String(localized: "Kein Server verbunden.")) }
-        let (file, response) = try await URLSession.shared.download(
+        let (file, response) = try await ServerSession.shared.download(
             from: server.appending(path: "api/songs/\(song.run)/\(song.name)/audio"))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else {
             throw ServerError(String(localized: "Die Aufnahme ließ sich nicht laden."))
@@ -636,7 +636,7 @@ extension AppModel {
             request.httpMethod = "POST"
             request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
             request.timeoutInterval = timeout
-            let (data, response) = try await URLSession.shared.upload(for: request, from: body)
+            let (data, response) = try await ServerSession.shared.upload(for: request, from: body)
             let status = (response as? HTTPURLResponse)?.statusCode ?? 0
             guard let http = response as? HTTPURLResponse, status == 200 || status == 422 else {
                 throw ServerError(problem: ServerError.text(of: data) ?? String(localized: "Der Server antwortete \(status)."))

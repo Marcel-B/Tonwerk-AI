@@ -110,7 +110,7 @@ extension AppModel {
         var request = URLRequest(url: server.appending(path: "api/songs/\(song.run)/\(song.name)/cover"))
         request.httpMethod = "PUT"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        let (answer, response) = try await URLSession.shared.upload(for: request, from: body)
+        let (answer, response) = try await ServerSession.shared.upload(for: request, from: body)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 204 else {
             throw ServerError(problem: ServerError.text(of: answer)
@@ -683,7 +683,7 @@ struct PaintCoverView: View {
             Rectangle().fill(.quaternary)
             switch image.stage ?? "" {
             case "done":
-                AsyncImage(url: model.imageURL(image)) { picture in
+                AsyncImage(url: ServerSession.shared.media(model.imageURL(image))) { picture in
                     picture.resizable().scaledToFill()
                 } placeholder: {
                     ProgressView()

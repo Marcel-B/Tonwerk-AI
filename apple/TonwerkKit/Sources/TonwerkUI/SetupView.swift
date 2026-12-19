@@ -90,6 +90,7 @@ struct SettingsView: View {
                     Button("Anderen Server verwenden", role: .destructive) { model.disconnect() }
                 }
             }
+            LoginSection()
             if !model.isDemo {
                 TonregalSettingsSection()
             }

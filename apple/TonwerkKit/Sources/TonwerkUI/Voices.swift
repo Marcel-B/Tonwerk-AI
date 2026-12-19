@@ -122,7 +122,7 @@ final class AudioPreview {
         try? AVAudioSession.sharedInstance().setCategory(.playback)
         try? AVAudioSession.sharedInstance().setActive(true)
         #endif
-        let item = AVPlayerItem(url: url)
+        let item = AVPlayerItem(url: ServerSession.shared.media(url))
         if let ended {
             NotificationCenter.default.removeObserver(ended)
         }
@@ -745,7 +745,7 @@ extension AppModel {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: json)
         }
-        let (data, response) = try await URLSession.shared.data(for: request)
+        let (data, response) = try await ServerSession.shared.data(for: request)
         let http = response as? HTTPURLResponse
         let status = http?.statusCode ?? 0
         guard let http, accept.contains(status) else {
@@ -802,7 +802,7 @@ extension AppModel {
         request.httpMethod = "POST"
         request.timeoutInterval = 600
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        let (data, response) = try await URLSession.shared.upload(for: request, fromFile: body)
+        let (data, response) = try await ServerSession.shared.upload(for: request, fromFile: body)
         let http = response as? HTTPURLResponse
         let status = http?.statusCode ?? 0
         guard let http, accept.contains(status) else {

@@ -843,7 +843,7 @@ extension AppModel {
     /// The cover the video shows: the song's own, else the drawn one its export would carry.
     func videoCover(of song: Song) async -> CGImage? {
         if let server, let url = song.coverURL(on: server),
-           let reply = try? await URLSession.shared.data(from: url), let image = VideoArt.image(from: reply.0) {
+           let reply = try? await ServerSession.shared.data(from: url), let image = VideoArt.image(from: reply.0) {
             return image
         }
         return ExportCover.jpeg(of: song).flatMap(VideoArt.image(from:))
@@ -881,7 +881,7 @@ extension AppModel {
         request.httpMethod = "POST"
         request.timeoutInterval = 300
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
-        let (data, response) = try await URLSession.shared.upload(for: request, from: body)
+        let (data, response) = try await ServerSession.shared.upload(for: request, from: body)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 202 else {
             throw ServerError(problem: ServerError.text(of: data)
@@ -909,7 +909,7 @@ extension AppModel {
     func downloadVideo(_ video: Components.Schemas.VideoState) async throws -> URL {
         var url = try address("api/videos", video.id, "file")
         url.append(queryItems: [URLQueryItem(name: "download", value: "true")])
-        let (temporary, response) = try await URLSession.shared.download(from: url)
+        let (temporary, response) = try await ServerSession.shared.download(from: url)
         let http = response as? HTTPURLResponse
         guard http?.statusCode == 200 else {
             throw ServerError(String(localized: "Das Video gibt es nicht mehr."))

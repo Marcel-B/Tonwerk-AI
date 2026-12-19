@@ -15,10 +15,23 @@ public final class AppModel {
         case lost(String)
     }
 
+    /// Whether the server asks for a login (`GET /api/login`, the Rust server once the apps' client is set up).
+    public enum Login: Equatable {
+        /// It does not (the C# server, the demo, or no client yet): calls go without a token, as always.
+        case none
+        /// It does and there is no valid token: the sign-in page, with why when a login ran out.
+        case required(String?)
+        /// Signed in, with the name from the ID token for the settings.
+        case signedIn(String?)
+    }
+
     private static let serverKey = "server"
+    /// The last ``LoginInfo`` of the server in use, so a start knows at once whether to sign in, before the network.
+    private static let loginKey = "login"
 
     public private(set) var server: URL?
     public private(set) var connection: Connection = .none
+    public private(set) var login: Login = .none
     public private(set) var songs: [Song] = []
     public private(set) var playlists: [Components.Schemas.PlaylistInfo] = []
     /// Waiting jobs, as the queue page lists them.
@@ -134,6 +147,10 @@ public final class AppModel {
 
     private(set) var tonwerk: Tonwerk?
     private var live: Task<Void, Never>?
+    /// The login at the server in use, while it asks for one.
+    private var credentials: Credentials?
+    /// Refreshes the token ahead of time, so addresses the player loads by itself stay good.
+    private var freshness: Task<Void, Never>?
     private let defaults: UserDefaults
 
     public init(defaults: UserDefaults = .standard) {
@@ -146,13 +163,31 @@ public final class AppModel {
         }
     }
 
-    /// Checks the address against the server before keeping it, so a typo does not leave an empty app behind.
+    /// Checks the address against the server before keeping it, so a typo does not leave an empty app behind. A server
+    /// that asks for a login has answered already; the sign-in page follows.
     public func connect(to text: String) async throws {
         guard let url = ServerAddress.parse(text) else { throw ConnectError.address }
-        let candidate = Tonwerk(server: url)
-        _ = try await candidate.api.getStatus().ok.body.json
+        if try await LoginInfo.load(from: url) == nil {
+            let candidate = Tonwerk(server: url)
+            _ = try await candidate.api.getStatus().ok.body.json
+        }
         defaults.set(url.absoluteString, forKey: Self.serverKey)
         use(url)
+    }
+
+    /// The Identity Server's page in a browser sheet, then the app.
+    public func signIn(with authenticator: any WebAuthenticating) async throws {
+        guard let credentials, let server else { return }
+        try await credentials.signIn(with: authenticator)
+        use(server)
+    }
+
+    /// Forgets the tokens; the server's pages wait for the next login.
+    public func signOut() async {
+        await credentials?.signOut()
+        stopListening()
+        player.stop()
+        login = .required(nil)
     }
 
     /// The server built into the app, with three songs, for trying it without one (and for App Review).
@@ -164,8 +199,14 @@ public final class AppModel {
     public var isDemo: Bool { DemoServer.isDemo(server) }
 
     public func disconnect() {
-        live?.cancel()
-        live = nil
+        if let credentials {
+            Task { await credentials.signOut() }
+        }
+        stopListening()
+        credentials = nil
+        login = .none
+        ServerSession.shared.use(nil, credentials: nil)
+        defaults.removeObject(forKey: Self.loginKey)
         player.stop()
         tonwerk = nil
         server = nil
@@ -208,6 +249,12 @@ public final class AppModel {
 
     private func use(_ url: URL) {
         live?.cancel()
+        freshness?.cancel()
+        freshness = nil
+        if credentials == nil, let saved = defaults.data(forKey: Self.loginKey),
+           let info = try? JSONDecoder().decode(LoginInfo.self, from: saved) {
+            adopt(info, for: url)
+        }
         server = url
         let tonwerk = Tonwerk(server: url)
         self.tonwerk = tonwerk
@@ -223,6 +270,10 @@ public final class AppModel {
         while !Task.isCancelled {
             connection = .connecting
             do {
+                guard try await prepareLogin(for: tonwerk.server) else {
+                    connection = .none
+                    return
+                }
                 async let library: Void = reloadLibrary()
                 async let lists: Void = reloadPlaylists()
                 async let helpers: Void = loadMachines()
@@ -240,6 +291,60 @@ public final class AppModel {
             }
             try? await Task.sleep(for: .seconds(3))
         }
+    }
+
+    private func stopListening() {
+        live?.cancel()
+        live = nil
+        freshness?.cancel()
+        freshness = nil
+        connection = .none
+    }
+
+    /// Asks the server on every connection whether it wants a login, so one set up while the app runs is noticed.
+    /// False while nobody is signed in: the sign-in page shows, and ``signIn(with:)`` connects again.
+    private func prepareLogin(for server: URL) async throws -> Bool {
+        guard !DemoServer.isDemo(server), let info = try await LoginInfo.load(from: server) else {
+            credentials = nil
+            login = .none
+            ServerSession.shared.use(server, credentials: nil)
+            defaults.removeObject(forKey: Self.loginKey)
+            return true
+        }
+        defaults.set(try? JSONEncoder().encode(info), forKey: Self.loginKey)
+        let credentials = adopt(info, for: server)
+        guard credentials.isSignedIn else { return false }
+        if freshness == nil {
+            freshness = Task { await credentials.keepFresh() }
+        }
+        return true
+    }
+
+    /// The login for `info`, kept while the server names the same Identity Server and client.
+    @discardableResult
+    private func adopt(_ info: LoginInfo, for server: URL) -> Credentials {
+        let credentials: Credentials
+        if let current = self.credentials, current.info == info {
+            credentials = current
+        } else {
+            credentials = Credentials(info: info)
+            let ranOut: @Sendable () async -> Void = { [weak self] in await self?.loginRanOut() }
+            Task { await credentials.whenSignInRequired(ranOut) }
+            self.credentials = credentials
+        }
+        if credentials.isSignedIn {
+            login = .signedIn(credentials.userName)
+        } else if case .required = login {
+        } else {
+            login = .required(nil)
+        }
+        ServerSession.shared.use(server, credentials: credentials)
+        return credentials
+    }
+
+    private func loginRanOut() {
+        stopListening()
+        login = .required(String(localized: "Die Anmeldung ist abgelaufen. Bitte neu anmelden."))
     }
 
     private func handle(_ event: ServerEvent) {

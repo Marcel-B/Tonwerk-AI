@@ -69,10 +69,6 @@ public final class ServerSession: Sendable {
         return url
     }
 
-    public func media(_ url: URL?) -> URL? {
-        url.map { media($0) }
-    }
-
     /// Once more with a fresh token when the server turns the first away: it may have run out on the way.
     private func send<T>(_ request: URLRequest, _ perform: (URLRequest) async throws -> (T, URLResponse))
         async throws -> (T, URLResponse)

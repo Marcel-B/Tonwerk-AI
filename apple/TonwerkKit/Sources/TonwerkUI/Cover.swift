@@ -683,7 +683,7 @@ struct PaintCoverView: View {
             Rectangle().fill(.quaternary)
             switch image.stage ?? "" {
             case "done":
-                AsyncImage(url: ServerSession.shared.media(model.imageURL(image))) { picture in
+                AsyncImage(url: model.imageURL(image).map(ServerSession.shared.media)) { picture in
                     picture.resizable().scaledToFill()
                 } placeholder: {
                     ProgressView()

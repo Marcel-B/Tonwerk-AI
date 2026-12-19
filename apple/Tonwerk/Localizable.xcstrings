@@ -2228,6 +2228,23 @@
         }
       }
     },
+    "Alle wartenden Songs gehen zusammen zur Schranke, sobald YuE2 frei ist; wann YuE2 dran ist, entscheidet die Schranke. Was während einer Sitzung dazukommt, wartet auf die nächste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle wartenden Songs gehen zusammen zur Schranke, sobald YuE2 frei ist; wann YuE2 dran ist, entscheidet die Schranke. Was während einer Sitzung dazukommt, wartet auf die nächste."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All waiting songs go to the gate together once YuE2 is free; when YuE2 gets its turn is up to the gate. What comes during a session waits for the next one."
+          }
+        }
+      }
+    },
     "Alle zeigen" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6100,23 +6117,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The look of an era, as on records of the time."
-          }
-        }
-      }
-    },
-    "Der Mac malt im Hintergrund, sobald kein anderes Modell den Speicher braucht (etwa %@ GB; Klein unter einer Minute pro Bild, Krea 2 und FLUX 3 einige Minuten). Jedes Bild ist ein Vorschlag, erst „Als Cover“ macht es zum Cover." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Mac malt im Hintergrund, sobald kein anderes Modell den Speicher braucht (etwa %@ GB; Klein unter einer Minute pro Bild, Krea 2 und FLUX 3 einige Minuten). Jedes Bild ist ein Vorschlag, erst „Als Cover“ macht es zum Cover."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The Mac paints in the background once no other model needs the memory (about %@ GB; Klein under a minute per picture, Krea 2 and FLUX 3 a few minutes). Each picture is a suggestion; only \"Use as cover\" makes it the cover."
           }
         }
       }
@@ -10201,23 +10201,6 @@
         }
       }
     },
-    "Im Speicher hat immer nur ein großes Modell Platz: YuE2, das Textmodell oder Stimme und Stem-Trennung. Hervorgehoben ist, wer gerade rechnet." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Im Speicher hat immer nur ein großes Modell Platz: YuE2, das Textmodell oder Stimme und Stem-Trennung. Hervorgehoben ist, wer gerade rechnet."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Only one large model fits into memory at a time: YuE2, the text model, or voice and stem separation. The one working right now is highlighted."
-          }
-        }
-      }
-    },
     "Im Stil „%@“ gemerkt." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -13397,23 +13380,6 @@
         }
       }
     },
-    "Nicht auf diesem Mac (%@), aber auf einem Helfer." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nicht auf diesem Mac (%@), aber auf einem Helfer."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Not on this Mac (%@), but on a helper."
-          }
-        }
-      }
-    },
     "Nicht bewertet" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -15947,19 +15913,19 @@
         }
       }
     },
-    "Schreib mit dem Modell: Ideen, Titel, Bilder, Reime, Varianten einer Zeile oder ein ganzer Songtext. Gemma 4 31B schreibt langsam und gut, auch Deutsch; Qwen 3.6 ist schnell für Ideen und Reime. Solange das Modell geladen ist, warten Songs; nach drei Minuten ohne Nachricht gibt es den Speicher zurück." : {
+    "Schreib mit dem Modell: Ideen, Titel, Bilder, Reime, Varianten einer Zeile oder ein ganzer Songtext. Gemma 4 31B schreibt langsam und gut, auch Deutsch; Qwen 3.6 ist schnell für Ideen und Reime. Wann das Modell dran ist, entscheidet die Schranke." : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Schreib mit dem Modell: Ideen, Titel, Bilder, Reime, Varianten einer Zeile oder ein ganzer Songtext. Gemma 4 31B schreibt langsam und gut, auch Deutsch; Qwen 3.6 ist schnell für Ideen und Reime. Solange das Modell geladen ist, warten Songs; nach drei Minuten ohne Nachricht gibt es den Speicher zurück."
+            "value" : "Schreib mit dem Modell: Ideen, Titel, Bilder, Reime, Varianten einer Zeile oder ein ganzer Songtext. Gemma 4 31B schreibt langsam und gut, auch Deutsch; Qwen 3.6 ist schnell für Ideen und Reime. Wann das Modell dran ist, entscheidet die Schranke."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Write with the model: ideas, titles, images, rhymes, variants of a line or whole lyrics. Gemma 4 31B writes slowly and well, German too; Qwen 3.6 is fast for ideas and rhymes. While the model is loaded, songs wait; after three minutes without a message it gives the memory back."
+            "value" : "Write with the model: ideas, titles, images, rhymes, variants of a line or whole lyrics. Gemma 4 31B writes slowly and well, German too; Qwen 3.6 is fast for ideas and rhymes. When the model gets its turn is up to the gate."
           }
         }
       }
@@ -20809,6 +20775,23 @@
         }
       }
     },
+    "Welche Modelle gerade rechnen und wie viel auf jedes wartet. Wann ein Modell dran ist, entscheidet die Schranke (gate-o-mat); mehrere können gleichzeitig laufen, wo sie Platz haben." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Welche Modelle gerade rechnen und wie viel auf jedes wartet. Wann ein Modell dran ist, entscheidet die Schranke (gate-o-mat); mehrere können gleichzeitig laufen, wo sie Platz haben."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Which models are working and how much waits for each. When a model gets its turn is up to the gate (gate-o-mat); several can run at once where they fit."
+          }
+        }
+      }
+    },
     "Welle" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -21812,6 +21795,23 @@
         }
       }
     },
+    "bis YuE2 fertig ist" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bis YuE2 fertig ist"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "until YuE2 is done"
+          }
+        }
+      }
+    },
     "braucht %lld GB" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22067,6 +22067,23 @@
         }
       }
     },
+    "img-o-mat malt im Hintergrund, sobald die Schranke das Modell durchlässt (etwa %@ GB; Klein unter einer Minute pro Bild, Krea 2 und FLUX 3 einige Minuten). Jedes Bild ist ein Vorschlag, erst „Als Cover“ macht es zum Cover." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "img-o-mat malt im Hintergrund, sobald die Schranke das Modell durchlässt (etwa %@ GB; Klein unter einer Minute pro Bild, Krea 2 und FLUX 3 einige Minuten). Jedes Bild ist ein Vorschlag, erst „Als Cover“ macht es zum Cover."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "img-o-mat paints in the background once the gate lets the model through (about %@ GB; Klein under a minute per picture, Krea 2 and FLUX 3 a few minutes). Each picture is a suggestion; only \"Use as cover\" makes it the cover."
+          }
+        }
+      }
+    },
     "in Arbeit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22199,6 +22216,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "mac-mini.tailnet.ts.net:8443"
+          }
+        }
+      }
+    },
+    "nach dem Auftrag davor" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nach dem Auftrag davor"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "after the job before it"
           }
         }
       }
@@ -22356,6 +22390,23 @@
         }
       }
     },
+    "startet gleich" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "startet gleich"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "starting shortly"
+          }
+        }
+      }
+    },
     "top_k" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -22424,19 +22475,19 @@
         }
       }
     },
-    "wartet auf den Speicher" : {
+    "wartet auf die Schranke" : {
       "extractionState" : "manual",
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "wartet auf den Speicher"
+            "value" : "wartet auf die Schranke"
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "waiting for the memory"
+            "value" : "waiting for the gate"
           }
         }
       }

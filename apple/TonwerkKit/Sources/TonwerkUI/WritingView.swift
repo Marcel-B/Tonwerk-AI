@@ -134,7 +134,7 @@ private struct WritingSessionView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 12) {
                     if session.messages.isEmpty && session.reply == nil {
-                        Text("Schreib mit dem Modell: Ideen, Titel, Bilder, Reime, Varianten einer Zeile oder ein ganzer Songtext. Gemma 4 31B schreibt langsam und gut, auch Deutsch; Qwen 3.6 ist schnell für Ideen und Reime. Solange das Modell geladen ist, warten Songs; nach drei Minuten ohne Nachricht gibt es den Speicher zurück.")
+                        Text("Schreib mit dem Modell: Ideen, Titel, Bilder, Reime, Varianten einer Zeile oder ein ganzer Songtext. Gemma 4 31B schreibt langsam und gut, auch Deutsch; Qwen 3.6 ist schnell für Ideen und Reime. Wann das Modell dran ist, entscheidet die Schranke.")
                             .font(.callout)
                             .foregroundStyle(.secondary)
                             .padding(.top, 8)

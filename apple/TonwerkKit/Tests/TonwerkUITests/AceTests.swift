@@ -161,7 +161,6 @@ final class AceTests: XCTestCase {
         form.duration = 180
         form.seed = "7"
         form.lmModel = "lm.gguf"
-        form.machine = "helper"
         form.language = "en"
         form.task = .cover
         let taken = form.taking(
@@ -174,7 +173,6 @@ final class AceTests: XCTestCase {
         XCTAssertEqual(taken.duration, 180)
         XCTAssertEqual(taken.seed, "7")
         XCTAssertEqual(taken.lmModel, "lm.gguf")
-        XCTAssertEqual(taken.machine, "helper")
 
         let instrumental = form.taking(title: "Drift", style: "ambient", lyrics: "[verse]\nNo", instrumental: true)
         XCTAssertEqual(instrumental.language, "", "without a language block the LM tells")

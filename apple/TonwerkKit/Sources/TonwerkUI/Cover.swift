@@ -135,7 +135,7 @@ extension AppModel {
     }
 
     func paint(
-        _ song: Song, prompt: String, model: String, machine: String = "", loras: [ImageLoras.Choice] = [],
+        _ song: Song, prompt: String, model: String, loras: [ImageLoras.Choice] = [],
         references: [Components.Schemas.ImageReferenceChoice] = []
     ) async throws -> Components.Schemas.ImageState
     {
@@ -143,7 +143,7 @@ extension AppModel {
         switch try await tonwerk.api.createSongImage(
             path: .init(run: song.run, song: song.name),
             body: .json(.init(
-                prompt: prompt, model: model, seed: nil, machine: machine.isEmpty ? nil : machine,
+                prompt: prompt, model: model, seed: nil, machine: nil,
                 loras: loras.isEmpty ? nil : loras.map { .init(name: $0.name, strength: $0.strength) },
                 references: references.isEmpty ? nil : references)))
         {
@@ -346,8 +346,6 @@ struct PaintCoverView: View {
     let song: Song
     @AppStorage("imageModel") private var modelId = ""
     @AppStorage("imageWithTitle") private var withTitle = false
-    /// The Mac that paints; empty lets the server choose.
-    @AppStorage("imageMachine") private var machine = ""
     @AppStorage("coverBlocksOpen") private var blocksOpen = true
     @State private var prompt = ""
     /// Whether the description is still the suggestion, so that the title switch may rewrite it.
@@ -534,15 +532,10 @@ struct PaintCoverView: View {
                     }
                     .pickerStyle(.menu)
                 }
-                MachinePicker(selection: $machine, engine: modelId.isEmpty ? "images" : "images:\(modelId)")
                 if let chosen {
                     if chosen.available == false {
                         Text(chosen.unavailable ?? String(localized: "Kein Mac hier kann mit diesem Modell malen."))
                             .foregroundStyle(.red)
-                    } else if let reason = chosen.unavailable {
-                        // This Mac cannot, a helper can: automatic sends it there.
-                        Text("Nicht auf diesem Mac (\(reason)), aber auf einem Helfer.")
-                            .foregroundStyle(.secondary)
                     }
                     if withTitle && chosen.lettering != true {
                         Text("Dieses Modell kann keine Schrift; der Titel wird eher Gekritzel. Z-Image Turbo, Krea 2 und FLUX 3 können es.")
@@ -564,7 +557,7 @@ struct PaintCoverView: View {
             } header: {
                 CardHeading("Modell", systemImage: "cpu")
             } footer: {
-                Text("Der Mac malt im Hintergrund, sobald kein anderes Modell den Speicher braucht (etwa \((chosen?.memoryGb ?? 9).formatted(.number.precision(.fractionLength(0...1)))) GB; Klein unter einer Minute pro Bild, Krea 2 und FLUX 3 einige Minuten). Jedes Bild ist ein Vorschlag, erst „Als Cover“ macht es zum Cover.")
+                Text("img-o-mat malt im Hintergrund, sobald die Schranke das Modell durchlässt (etwa \((chosen?.memoryGb ?? 9).formatted(.number.precision(.fractionLength(0...1)))) GB; Klein unter einer Minute pro Bild, Krea 2 und FLUX 3 einige Minuten). Jedes Bild ist ein Vorschlag, erst „Als Cover“ macht es zum Cover.")
             }
             .font(.callout)
         }
@@ -601,7 +594,7 @@ struct PaintCoverView: View {
                 .onTapGesture { view(image) }
                 .accessibilityAddTraits(image.stage == "done" ? .isButton : [])
                 .accessibilityHint(image.stage == "done" ? "Groß ansehen" : "")
-            Text(Self.note(of: image, ranOn: model.ranOnNote(image.ranOn)))
+            Text(Self.note(of: image))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
@@ -713,8 +706,8 @@ struct PaintCoverView: View {
         }
     }
 
-    /// Model, LoRAs with their strengths, seed and where it ran, under the picture.
-    static func note(of image: Components.Schemas.ImageState, ranOn: String?) -> String {
+    /// Model, LoRAs with their strengths and seed, under the picture.
+    static func note(of image: Components.Schemas.ImageState) -> String {
         var parts: [String?] = [image.modelLabel]
         for lora in image.loras ?? [] {
             parts.append("\(lora.label) \(lora.strength.formatted(.number.precision(.fractionLength(2))))")
@@ -723,7 +716,6 @@ struct PaintCoverView: View {
             parts.append("\(CoverReferences.roleLabel(reference.role)): \(reference.label)")
         }
         parts.append("Seed \(image.seed.map(String.init) ?? "–")")
-        parts.append(ranOn)
         return parts.compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -740,9 +732,8 @@ struct PaintCoverView: View {
         suggested = true
         async let about = model.imageInfo()
         async let listed = model.images(of: song)
-        async let helpers: Void = model.loadMachines()
         async let kept = try? model.coverStyles()
-        let (info, images, _, styles) = await (about, listed, helpers, kept)
+        let (info, images, styles) = await (about, listed, kept)
         self.info = info
         loaded = images
         self.styles = styles ?? []
@@ -757,7 +748,7 @@ struct PaintCoverView: View {
         Task {
             do {
                 let image = try await model.paint(
-                    song, prompt: prompt, model: modelId, machine: machine, loras: loras,
+                    song, prompt: prompt, model: modelId, loras: loras,
                     references: CoverReferences.fit(references, model: chosen, strength: startStrength))
                 loaded = [image] + loaded.filter { $0.id != image.id }
             } catch {

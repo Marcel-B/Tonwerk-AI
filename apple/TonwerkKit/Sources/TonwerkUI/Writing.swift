@@ -191,7 +191,7 @@ final class WritingSession {
 
     nonisolated static func stageName(_ reply: Components.Schemas.WritingReply) -> String {
         switch reply.stage {
-        case "waiting": String(localized: "wartet auf den Speicher")
+        case "waiting": String(localized: "wartet auf die Schranke")
         case "loading": String(localized: "lädt \(reply.model ?? "das Modell") …")
         case "writing": reply.thinking == true ? String(localized: "denkt nach …") : String(localized: "schreibt …")
         case "stopped": String(localized: "angehalten")

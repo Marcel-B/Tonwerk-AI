@@ -83,7 +83,6 @@ struct CreateView: View {
                     model.form = CreateForm()
                     model.form.german = keep.german
                     model.form.lyricsModel = keep.lyricsModel
-                    model.form.lyricsMachine = keep.lyricsMachine
                     model.form.lyricsReasoning = keep.lyricsReasoning
                 } label: {
                     Label("Formular leeren", systemImage: "trash")
@@ -93,11 +92,7 @@ struct CreateView: View {
         .onChange(of: model.form) { model.saveForm() }
         .onChange(of: draftState?.finished) { take(draftState) }
         .task {
-            await model.loadMachines()
-            models = await model.lyricsModels(on: model.form.lyricsMachine)
-        }
-        .onChange(of: model.form.lyricsMachine) {
-            Task { models = await model.lyricsModels(on: model.form.lyricsMachine) }
+            models = await model.lyricsModels()
         }
         .photosPicker(isPresented: $pickingPhoto, selection: $photoItem, matching: .images)
         .onChange(of: photoItem) {
@@ -189,7 +184,6 @@ struct CreateView: View {
             Text("Deutsch").tag(true)
             Text("Englisch").tag(false)
         }
-        MachinePicker(selection: $model.form.lyricsMachine, engine: "lyrics")
         if let models {
             Picker("Modell", selection: $model.form.lyricsModel) {
                 Text("Standard (\(models.models.first { $0.id == models._default }?.name ?? models._default))").tag("")
@@ -212,7 +206,7 @@ struct CreateView: View {
             Spacer()
             if drafting {
                 ProgressView().controlSize(.small)
-                Text([draftStage, model.ranOnNote(draftState?.ranOn)].compactMap { $0 }.joined(separator: " · "))
+                Text([draftStage].compactMap { $0 }.joined(separator: " · "))
                     .foregroundStyle(.secondary)
                 Button("Nicht mehr warten") { model.form.draftId = "" }
                     .buttonStyle(.borderless)
@@ -382,7 +376,7 @@ extension AppModel {
             language: form.german ? .german : .english,
             model: form.lyricsModel.isEmpty ? nil : form.lyricsModel,
             image: photo.map { "data:image/jpeg;base64,\($0.base64EncodedString())" },
-            machine: form.lyricsMachine.isEmpty ? nil : form.lyricsMachine,
+            machine: nil,
             reasoning: Components.Schemas.LyricsReasoning(rawValue: form.lyricsReasoning))
         switch try await tonwerk.api.writeLyrics(body: .json(request)) {
         case .accepted(let accepted):
@@ -396,10 +390,9 @@ extension AppModel {
         }
     }
 
-    /// The lyrics models LM Studio offers plus Claude's, or nil while LM Studio is down and no key is set. With a
-    /// machine, that Mac's LM Studio.
-    func lyricsModels(on machine: String = "") async -> Components.Schemas.LyricsModels? {
-        try? await tonwerk?.api.listLyricsModels(query: .init(machine: machine.isEmpty ? nil : machine)).ok.body.json
+    /// The lyrics models LM Studio offers plus Claude's, or nil while LM Studio is down and no key is set.
+    func lyricsModels() async -> Components.Schemas.LyricsModels? {
+        try? await tonwerk?.api.listLyricsModels(query: .init(machine: nil)).ok.body.json
     }
 
     /// A song's request laid over the form, its own score along switched off, then the form shown.

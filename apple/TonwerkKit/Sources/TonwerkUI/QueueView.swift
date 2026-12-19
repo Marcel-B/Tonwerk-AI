@@ -15,7 +15,7 @@ struct QueueView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                heading("Speicher")
+                heading("Modelle")
                 ModelOverview()
                 if !model.finishedSongs.isEmpty || !model.readySongIds.isEmpty {
                     HStack(spacing: 8) {
@@ -73,7 +73,7 @@ struct QueueView: View {
                     heading("Stimmen und Stems")
                         .padding(.top, 8)
                     ForEach(model.voiceJobs) { job in
-                        VoiceJobCard(job: job)
+                        VoiceJobCard(job: job, index: model.voiceJobs.filter { $0.kind == job.kind }.firstIndex { $0.id == job.id } ?? 0)
                             .transition(.opacity)
                     }
                 }
@@ -88,8 +88,8 @@ struct QueueView: View {
                 if !model.imageJobs.isEmpty {
                     heading("Cover")
                         .padding(.top, 8)
-                    ForEach(model.imageJobs, id: \.id) { image in
-                        ImageJobCard(image: image)
+                    ForEach(Array(model.imageJobs.enumerated()), id: \.element.id) { index, image in
+                        ImageJobCard(image: image, index: index)
                             .transition(.opacity)
                     }
                 }
@@ -104,30 +104,31 @@ struct QueueView: View {
                 if !model.speechJobs.isEmpty {
                     heading("Sprachlabor")
                         .padding(.top, 8)
-                    ForEach(model.speechJobs, id: \.id) { take in
-                        SpeechJobCard(take: take)
+                    ForEach(Array(model.speechJobs.enumerated()), id: \.element.id) { index, take in
+                        SpeechJobCard(take: take, index: index)
                             .transition(.opacity)
                     }
                 }
                 if !model.singJobs.isEmpty {
                     heading("Singen")
                         .padding(.top, 8)
-                    ForEach(model.singJobs, id: \.id) { take in
-                        SingJobCard(take: take)
+                    ForEach(Array(model.singJobs.enumerated()), id: \.element.id) { index, take in
+                        SingJobCard(take: take, index: index)
                             .transition(.opacity)
                     }
                 }
                 if !model.aceJobs.isEmpty {
                     heading("ACE-Step")
                         .padding(.top, 8)
-                    ForEach(model.aceJobs, id: \.id) { job in
-                        AceJobCard(job: job)
+                    ForEach(Array(model.aceJobs.enumerated()), id: \.element.id) { index, job in
+                        AceJobCard(job: job, index: index)
                             .transition(.opacity)
                     }
                 }
                 if !model.queue.isEmpty {
                     heading("Wartet")
                         .padding(.top, 8)
+                        .help("Alle wartenden Songs gehen zusammen zur Schranke, sobald YuE2 frei ist; wann YuE2 dran ist, entscheidet die Schranke. Was während einer Sitzung dazukommt, wartet auf die nächste.")
                     ForEach(Array(model.queue.enumerated()), id: \.element.id) { index, job in
                         WaitingCard(job: job, first: index == 0, last: index == model.queue.count - 1)
                             .transition(.opacity)
@@ -460,6 +461,7 @@ private struct StageTimeline: View {
 private struct VoiceJobCard: View {
     @Environment(AppModel.self) private var model
     let job: VoiceJob
+    let index: Int
 
     var body: some View {
         let names = model.title(of: job)
@@ -472,7 +474,7 @@ private struct VoiceJobCard: View {
             VStack(alignment: .leading, spacing: 2) {
                 JobRow(
                     title: names.title,
-                    detail: [names.detail, model.ranOnNote(job.ranOn)].compactMap { $0 }.joined(separator: " · "),
+                    detail: [names.detail].compactMap { $0 }.joined(separator: " · "),
                     stage: job.stage, fraction: job.fraction, message: nil
                 ) {
                     Button(role: .destructive) {
@@ -483,6 +485,7 @@ private struct VoiceJobCard: View {
                     .buttonStyle(.borderless)
                     .help("Abbrechen")
                 }
+                WaitCaption(stage: job.stage, index: index)
                 StartedCaption(startedAt: job.startedAt, orderedAt: job.createdAt)
             }
         }
@@ -536,6 +539,7 @@ private struct VideoJobCard: View {
 private struct ImageJobCard: View {
     @Environment(AppModel.self) private var model
     let image: Components.Schemas.ImageState
+    let index: Int
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -548,10 +552,11 @@ private struct ImageJobCard: View {
                 HStack(spacing: 10) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(model.song(image.songId)?.displayTitle ?? image.title ?? image.songId).lineLimit(1)
-                        Text(([image.modelLabel, model.ranOnNote(image.ranOn)] as [String?]).compactMap { $0 }.joined(separator: " · "))
+                        Text(([image.modelLabel] as [String?]).compactMap { $0 }.joined(separator: " · "))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        WaitCaption(stage: image.stage, index: index)
                         StartedCaption(startedAt: image.startedAt, orderedAt: image.createdAt)
                     }
                     Spacer()
@@ -622,6 +627,7 @@ private struct TranscriptionJobCard: View {
 private struct SpeechJobCard: View {
     @Environment(AppModel.self) private var model
     let take: Components.Schemas.SpeechTake
+    let index: Int
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -636,7 +642,7 @@ private struct SpeechJobCard: View {
                         Text(take.source ?? take.modelLabel).lineLimit(1)
                         Text(take.source == nil ? take.text : take.modelLabel)
                             .font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        RanOnCaption(ranOn: take.ranOn)
+                        WaitCaption(stage: take.stage, index: index)
                         StartedCaption(startedAt: take.startedAt, orderedAt: take.createdAt)
                     }
                     Spacer()
@@ -666,6 +672,7 @@ private struct SpeechJobCard: View {
 private struct SingJobCard: View {
     @Environment(AppModel.self) private var model
     let take: Components.Schemas.SingTake
+    let index: Int
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -679,7 +686,7 @@ private struct SingJobCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(take.title ?? "").lineLimit(1)
                         Text(take.voiceLabel ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        RanOnCaption(ranOn: take.ranOn)
+                        WaitCaption(stage: take.stage, index: index)
                         StartedCaption(startedAt: take.startedAt, orderedAt: take.createdAt)
                     }
                     Spacer()
@@ -709,6 +716,7 @@ private struct SingJobCard: View {
 private struct AceJobCard: View {
     @Environment(AppModel.self) private var model
     let job: Components.Schemas.AceJob
+    let index: Int
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -722,7 +730,7 @@ private struct AceJobCard: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(job.title).lineLimit(1)
                         Text(job.request.caption ?? "").font(.caption).foregroundStyle(.secondary).lineLimit(1)
-                        RanOnCaption(ranOn: job.ranOn)
+                        WaitCaption(stage: job.stage, index: index)
                         StartedCaption(startedAt: job.startedAt, orderedAt: job.createdAt)
                     }
                     Spacer()
@@ -748,14 +756,15 @@ private struct AceJobCard: View {
     }
 }
 
-/// "auf <Mac>" under a job, where the server has helpers or the job ran on another Mac.
-private struct RanOnCaption: View {
-    @Environment(AppModel.self) private var model
-    let ranOn: String?
+/// Why a job of an area that does one after another still waits (``QueueWait/turn(_:)``); nothing once it runs.
+private struct WaitCaption: View {
+    let stage: String?
+    let index: Int
 
     var body: some View {
-        if let note = model.ranOnNote(ranOn) {
-            Text(note).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+        if (stage ?? "queued") == "queued" {
+            Label(QueueWait.turn(index), systemImage: "clock")
+                .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
         }
     }
 }
@@ -802,6 +811,8 @@ private struct WaitingCard: View {
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
+                Label(QueueWait.reason(worker: model.worker), systemImage: "clock")
+                    .font(.caption2).foregroundStyle(.secondary).lineLimit(1)
                 StartedCaption(startedAt: nil, orderedAt: job.createdAt)
             }
             Spacer(minLength: 8)

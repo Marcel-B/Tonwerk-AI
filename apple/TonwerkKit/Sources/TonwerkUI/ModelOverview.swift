@@ -1,10 +1,10 @@
 import SwiftUI
 import TonwerkKit
 
-/// The models that take turns in the Mac's 24 GB, as the web page's `QueueOverview.vue` shows them over the queue:
-/// which one holds the memory now and how much waits for each. The occasional ones (cover, video, speech, singing,
-/// ACE-Step)
-/// only get a tile while they have something in the works.
+/// The models over the queue, as the web page's `QueueOverview.vue` shows them: which ones work now and how much waits
+/// for each. Every model runs behind gate-o-mat ("die Schranke"), which decides when one gets its turn and lets several
+/// run at once where they fit. The occasional ones (cover, video, speech, singing, ACE-Step) only get a tile while they
+/// have something in the works.
 enum QueueModel: String, CaseIterable, Identifiable {
     case yue
     case lyrics
@@ -45,26 +45,25 @@ enum QueueModel: String, CaseIterable, Identifiable {
         case .transcription: "music.quarternote.3"
         }
     }
+}
 
-    /// The model the server says holds the memory (`StatusSnapshot.Memory`), else YuE2 while its worker is busy.
-    static func holder(memory: Components.Schemas.LargeModel?, workerBusy: Bool) -> QueueModel? {
-        switch memory {
-        case .lyrics: .lyrics
-        case .voices: .voice
-        case .images: .image
-        case .speech: .speech
-        case .singing: .singing
-        case .ace: .ace
-        case nil: workerBusy ? .yue : nil
-        }
+/// Why a job still waits, as the Rust server's gate makes it (the web page's `queueModels.ts`).
+enum QueueWait {
+    /// Songs and renders: all waiting ones go to the gate together in one YuE2 session; while none runs it waits there,
+    /// while one runs what came meanwhile waits for the next.
+    static func reason(worker: Components.Schemas.WorkerInfo?) -> String {
+        guard let worker, worker.status != .stopped else { return String(localized: "wartet auf die Schranke") }
+        return worker.busy ? String(localized: "bis YuE2 fertig ist") : String(localized: "startet gleich")
+    }
+
+    /// A job of an area that does one after another (a take, a cover, a voice version): the first asks the gate for
+    /// its model, the others wait for the one before them. `index` is its place among the area's jobs in the works.
+    static func turn(_ index: Int) -> String {
+        index > 0 ? String(localized: "nach dem Auftrag davor") : String(localized: "wartet auf die Schranke")
     }
 }
 
 extension AppModel {
-    var memoryOwner: QueueModel? {
-        QueueModel.holder(memory: memoryHolder, workerBusy: worker?.busy == true)
-    }
-
     func running(_ model: QueueModel) -> Int {
         switch model {
         case .yue: inProgress.count
@@ -93,10 +92,9 @@ extension AppModel {
         }
     }
 
-    /// A video renders on the CPU beside the models, and SheetSage2 is small enough to run beside YuE2, so both work
-    /// even while another one holds the memory.
+    /// The gate lets several models work at once; YuE2 works while its session has songs.
     func isWorking(_ model: QueueModel) -> Bool {
-        memoryOwner == model || ((model == .video || model == .transcription) && running(model) > 0)
+        running(model) > 0 || (model == .yue && worker?.busy == true)
     }
 
     /// The queue's badge: everything waiting or in the works.
@@ -121,7 +119,7 @@ extension AppModel {
         if isWorking(model) {
             parts.append(busy > 1 ? String(localized: "rechnet \(busy)") : String(localized: "rechnet"))
         } else if model == .yue && worker?.status == .ready {
-            // Loaded but idle: the next song starts without loading, a draft or version first shuts it down.
+            // Loaded but idle: the next song starts without loading.
             parts.append(String(localized: "geladen"))
         }
         let queued = waiting(model)
@@ -142,7 +140,7 @@ struct ModelOverview: View {
                           state: model.state(of: tile))
             }
         }
-        .help("Im Speicher hat immer nur ein großes Modell Platz: YuE2, das Textmodell oder Stimme und Stem-Trennung. Hervorgehoben ist, wer gerade rechnet.")
+        .help("Welche Modelle gerade rechnen und wie viel auf jedes wartet. Wann ein Modell dran ist, entscheidet die Schranke (gate-o-mat); mehrere können gleichzeitig laufen, wo sie Platz haben.")
         .animation(.easeInOut(duration: 0.25), value: model.shownModels.map(\.id))
     }
 }

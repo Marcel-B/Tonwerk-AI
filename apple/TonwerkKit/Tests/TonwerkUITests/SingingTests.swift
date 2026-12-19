@@ -47,7 +47,7 @@ final class SingingTests: XCTestCase {
         XCTAssertEqual(model.waiting(.singing), 1)
         XCTAssertTrue(model.shownModels.contains(.singing))
         XCTAssertEqual(model.queueCount, 2)
-        XCTAssertEqual(QueueModel.holder(memory: .singing, workerBusy: true), .singing)
+        XCTAssertTrue(model.isWorking(.singing), "a take that sings lights its tile")
     }
 
     func testTheSingingEventDecodes() throws {

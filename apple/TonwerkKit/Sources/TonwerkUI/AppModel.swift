@@ -81,9 +81,8 @@ public final class AppModel {
     var liveSwaps: [String: Components.Schemas.SwapState] = [:]
     /// The song the music video dialog is open for, from a song's menu.
     var filming: Song?
-    /// The YuE2 worker's state and the large model besides it that holds the memory, for the queue's overview.
+    /// The YuE2 worker's state, for the queue's overview and why songs wait.
     var worker: Components.Schemas.WorkerInfo?
-    var memoryHolder: Components.Schemas.LargeModel?
     /// Music videos in the works or finished since, by id, from `video` events.
     var liveVideos: [String: Components.Schemas.VideoState] = [:]
     /// Transcriptions running, waiting or finished since, by id, from `transcription` events.
@@ -118,8 +117,6 @@ public final class AppModel {
     var logPage: LogSession?
     /// The storage page's state, kept like the log's.
     var storagePage: StorageSession?
-    /// This Mac and the helpers the server may hand a job to (`GET api/machines`); empty when it has none to say.
-    var machines: [Components.Schemas.MachineInfo] = []
 
     var soundLibrary: SoundLibrary {
         if let sounds { return sounds }
@@ -237,11 +234,9 @@ public final class AppModel {
         transcriptionPage = nil
         logPage = nil
         storagePage = nil
-        machines = []
         tonregalReady = false
         templateList = nil
         worker = nil
-        memoryHolder = nil
         voicesPage = nil
         connection = .none
         defaults.removeObject(forKey: Self.serverKey)
@@ -276,9 +271,8 @@ public final class AppModel {
                 }
                 async let library: Void = reloadLibrary()
                 async let lists: Void = reloadPlaylists()
-                async let helpers: Void = loadMachines()
                 async let tonregal: Void = loadTonregal()
-                _ = await (library, lists, helpers, tonregal)
+                _ = await (library, lists, tonregal)
                 for try await event in try await tonwerk.events() {
                     connection = .live
                     handle(event)
@@ -352,7 +346,6 @@ public final class AppModel {
         case .snapshot(let snapshot):
             queue = snapshot.queue ?? []
             worker = snapshot.worker
-            memoryHolder = snapshot.memory?.holder
             if let draft = snapshot.lyrics {
                 drafts[draft.id] = draft
             }
@@ -374,8 +367,9 @@ public final class AppModel {
             queue = jobs
         case .worker(let info):
             worker = info
-        case .memory(let info):
-            memoryHolder = info.holder
+        case .memory:
+            // Only the C# server says which model holds the memory; the gate decides now, the tiles show who works.
+            break
         case .song(let state):
             working[state.id] = state
             // A song rendered again after being hidden is news again.
@@ -536,27 +530,6 @@ public final class AppModel {
         guard let index = songs.firstIndex(where: { $0.id == id }) else { return }
         songs[index] = change(songs[index])
         player.refresh(from: songs)
-    }
-
-    // MARK: Machines
-
-    /// The Macs a job may run on; empty where the server cannot say (an older one, the demo).
-    func loadMachines() async {
-        guard let tonwerk else { return }
-        machines = (try? await tonwerk.api.listMachines().ok.body.json) ?? []
-    }
-
-    /// Whether another Mac than this one is offered, the only case the pages show a choice.
-    var helpersOffered: Bool {
-        machines.contains { !$0.local }
-    }
-
-    /// "auf <Mac>" for a job's `ranOn`, only where it says something: with helpers, or on another Mac than this one.
-    func ranOnNote(_ ranOn: String?) -> String? {
-        guard let ranOn, !ranOn.isEmpty else { return nil }
-        let local = machines.first { $0.local }?.name
-        guard helpersOffered || (local != nil && local != ranOn) else { return nil }
-        return String(localized: "auf \(ranOn)")
     }
 
     // MARK: Playlists

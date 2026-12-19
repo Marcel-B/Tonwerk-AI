@@ -15,7 +15,7 @@ final class WritingTests: XCTestCase {
     }
 
     func testStagesSayWhatTheModelDoes() throws {
-        XCTAssertEqual(WritingSession.stageName(try reply(stage: "waiting")), "wartet auf den Speicher")
+        XCTAssertEqual(WritingSession.stageName(try reply(stage: "waiting")), "wartet auf die Schranke")
         XCTAssertEqual(WritingSession.stageName(try reply(stage: "loading")), "lädt google/gemma-4-31b …")
         XCTAssertEqual(WritingSession.stageName(try reply(stage: "writing", thinking: true)), "denkt nach …")
         XCTAssertEqual(WritingSession.stageName(try reply(stage: "writing")), "schreibt …")

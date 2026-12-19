@@ -12,8 +12,6 @@ struct VoiceSettings: Equatable {
     var strength = 0.7
     var steps = 50
     var keepReverb = true
-    /// The Mac that sings; empty lets the server choose.
-    var machine = ""
 
     static let octaves: [(value: Int, name: String)] = [
         (-12, String(localized: "−1 Oktave")), (0, String(localized: "Original")), (12, String(localized: "+1 Oktave")),
@@ -240,8 +238,6 @@ final class VoicesSession {
         didSet { defaults.set(stemModel, forKey: "stemModel") }
     }
     var dereverb = false
-    /// The Mac that separates; empty lets the server choose.
-    var stemMachine = ""
     private(set) var separating = false
 
     // MIDI from stems.
@@ -270,7 +266,6 @@ final class VoicesSession {
     }
 
     func load() async {
-        await model.loadMachines()
         info = await model.voiceInfo()
         async let voiceList: Void = loadVoices()
         async let stemList: Void = loadStems()
@@ -435,9 +430,9 @@ final class VoicesSession {
         do {
             let set: Components.Schemas.StemSetState
             if stemSource == .song, let id = stemSong, let song = model.song(id) {
-                set = try await model.separate(song, model: stemModel, dereverb: dereverb, machine: stemMachine)
+                set = try await model.separate(song, model: stemModel, dereverb: dereverb)
             } else if let file = stemFile {
-                set = try await model.separate(file, model: stemModel, dereverb: dereverb, machine: stemMachine)
+                set = try await model.separate(file, model: stemModel, dereverb: dereverb)
                 stemFile = nil
             } else {
                 return
@@ -653,12 +648,12 @@ enum VoiceJob: Identifiable {
         }
     }
 
-    /// The Mac it runs on, once one took it.
-    var ranOn: String? {
+    /// Each kind is made one at a time, beside the others, so a waiting one waits for the one before it of its kind.
+    var kind: String {
         switch self {
-        case .version(let version): version.ranOn
-        case .stems(let set): set.ranOn
-        case .swap(let swap): swap.ranOn
+        case .version: "version"
+        case .stems: "stems"
+        case .swap: "swap"
         }
     }
 
@@ -849,7 +844,6 @@ extension AppModel {
             "voiceId": voice, "semiToneShift": settings.semitones, "strength": settings.strength,
             "diffusionSteps": settings.steps, "keepReverb": settings.keepReverb,
         ]
-        if !settings.machine.isEmpty { body["machine"] = settings.machine }
         let (data, _) = try await call(
             "POST", address("api/songs", song.run, song.name, "versions"), json: body, accept: [202])
         let version = try decode(Components.Schemas.VersionState.self, data)
@@ -876,23 +870,21 @@ extension AppModel {
         return try decode([Components.Schemas.StemSetState].self, data)
     }
 
-    func separate(_ song: Song, model: String?, dereverb: Bool, machine: String = "") async throws
+    func separate(_ song: Song, model: String?, dereverb: Bool) async throws
         -> Components.Schemas.StemSetState
     {
         var body: [String: Any] = ["dereverb": dereverb]
         if let model { body["model"] = model }
-        if !machine.isEmpty { body["machine"] = machine }
         let (data, _) = try await call(
             "POST", address("api/songs", song.run, song.name, "stems"), json: body, accept: [202])
         return try decode(Components.Schemas.StemSetState.self, data)
     }
 
-    func separate(_ file: PickedFile, model: String?, dereverb: Bool, machine: String = "") async throws
+    func separate(_ file: PickedFile, model: String?, dereverb: Bool) async throws
         -> Components.Schemas.StemSetState
     {
         var fields = [("dereverb", dereverb ? "true" : "false")]
         if let model { fields.append(("model", model)) }
-        if !machine.isEmpty { fields.append(("machine", machine)) }
         let data = try await upload(address("api/stems"), fields: fields, fileField: "file", file: file, accept: [202])
         return try decode(Components.Schemas.StemSetState.self, data)
     }
@@ -953,7 +945,6 @@ extension AppModel {
             ("diffusionSteps", String(settings.steps)), ("separate", separate ? "true" : "false"),
             ("keepReverb", settings.keepReverb ? "true" : "false"),
         ]
-        if !settings.machine.isEmpty { fields.append(("machine", settings.machine)) }
         let data = try await upload(address("api/swaps"), fields: fields, fileField: "file", file: file, accept: [202])
         return try decode(Components.Schemas.SwapState.self, data)
     }

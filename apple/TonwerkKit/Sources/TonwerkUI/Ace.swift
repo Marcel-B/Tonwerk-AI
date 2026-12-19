@@ -64,8 +64,6 @@ struct AceForm: Codable, Equatable {
     var coverStrength: Double?
     var repaintStart: Double?
     var repaintEnd: Double?
-    /// The Mac that composes; empty lets the server choose.
-    var machine = ""
     /// The highs the VAE loses given back; on for new songs, since without it they sound dull.
     var brighten = true
 
@@ -110,7 +108,6 @@ struct AceForm: Codable, Equatable {
         read(.coverStrength, &coverStrength)
         read(.repaintStart, &repaintStart)
         read(.repaintEnd, &repaintEnd)
-        read(.machine, &machine)
         read(.brighten, &brighten)
     }
 
@@ -199,16 +196,13 @@ struct AceForm: Codable, Equatable {
         put("coverStrength", task == .cover ? coverStrength : nil)
         put("repaintStart", task == .repaint ? repaintStart : nil)
         put("repaintEnd", task == .repaint ? repaintEnd : nil)
-        put("machine", text(machine))
         put("brighten", brighten)
         return body
     }
 
     /// A song's request laid over the form, as `fromAceRequest` does: what it does not say goes back to the default.
-    /// The Mac chosen is the page's, not the song's, so it is handed over.
-    init(request: Components.Schemas.AceSongRequest, machine: String = "") {
+    init(request: Components.Schemas.AceSongRequest) {
         self.init()
-        self.machine = machine
         title = request.title ?? ""
         caption = request.caption ?? ""
         lyrics = request.lyrics ?? ""
@@ -350,7 +344,6 @@ final class AceSession {
         guard !loading else { return }
         loading = true
         defer { loading = false }
-        await model.loadMachines()
         do {
             let info = try await model.aceInfo()
             self.info = info
@@ -461,7 +454,7 @@ final class AceSession {
     func reuse(_ job: Components.Schemas.AceJob) {
         var request = job.request
         request.seed = job.seed
-        model.aceForm = AceForm(request: request, machine: model.aceForm.machine)
+        model.aceForm = AceForm(request: request)
     }
 
     /// The songs the job made, as the library lists them; one deleted since is left out.
@@ -542,7 +535,7 @@ extension AppModel {
         guard let answer = try? await call("GET", address("api/songs", song.run, song.name, "ace")),
               let request = try? decode(Components.Schemas.AceSongRequest.self, answer.0)
         else { return }
-        aceForm = AceForm(request: request, machine: aceForm.machine)
+        aceForm = AceForm(request: request)
         openAce()
     }
 

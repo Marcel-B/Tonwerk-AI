@@ -161,7 +161,7 @@ final class SketchSession {
     /// The plan on the ACE-Step page, as far as ACE-Step reads it: it takes no score, so melody and chords stay here.
     func useAce(_ detail: SketchDetail) {
         guard let request = detail.ace else { return }
-        model.aceForm = AceForm(request: request, machine: model.aceForm.machine)
+        model.aceForm = AceForm(request: request)
         model.saveAceForm()
         model.openAce()
     }
@@ -169,7 +169,7 @@ final class SketchSession {
     nonisolated static func stageName(_ stage: String) -> String {
         switch stage {
         case "queued": String(localized: "wartet")
-        case "waiting": String(localized: "wartet auf den Speicher")
+        case "waiting": String(localized: "wartet auf die Schranke")
         case "writing": String(localized: "wird geschrieben …")
         case "done": String(localized: "fertig")
         case "failed": String(localized: "fehlgeschlagen")

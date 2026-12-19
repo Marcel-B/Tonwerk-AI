@@ -128,7 +128,7 @@ extension AppModel {
                 .utf8))
         body.append(data)
         body.append(Data("\r\n--\(boundary)--\r\n".utf8))
-        let (answer, response) = try await URLSession.shared.upload(for: request, from: body)
+        let (answer, response) = try await ServerSession.shared.upload(for: request, from: body)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else {
             let problem = try? JSONDecoder().decode(Components.Schemas.ProblemDetails.self, from: answer)
@@ -140,7 +140,7 @@ extension AppModel {
     /// The score YuE2 wrote for a song (its score.abc), or nil.
     func ownScore(of song: Song) async -> String? {
         guard let server = tonwerk?.server,
-              let answer = try? await URLSession.shared.data(
+              let answer = try? await ServerSession.shared.data(
                   from: server.appending(path: "api/songs/\(song.run)/\(song.name)/score")),
               (answer.1 as? HTTPURLResponse)?.statusCode == 200
         else { return nil }

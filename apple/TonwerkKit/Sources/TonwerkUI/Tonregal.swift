@@ -172,7 +172,7 @@ extension AppModel {
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         // The upload over Tailscale plus Tonregal's filing, which the server waits for.
         request.timeoutInterval = 360
-        let (answer, response) = try await URLSession.shared.upload(for: request, from: body)
+        let (answer, response) = try await ServerSession.shared.upload(for: request, from: body)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         guard status == 200 else {
             // Tonregal's own refusal of the key is English and says nothing about where to set it.
@@ -244,7 +244,7 @@ struct TonregalSettingsSection: View {
 
     private func load() async {
         guard let server = model.server,
-              let (data, response) = try? await URLSession.shared.data(from: server.appending(path: "api/tonregal")),
+              let (data, response) = try? await ServerSession.shared.data(from: server.appending(path: "api/tonregal")),
               (response as? HTTPURLResponse)?.statusCode == 200,
               let loaded = try? JSONDecoder().decode(TonregalSettingsStatus.self, from: data)
         else {
@@ -270,7 +270,7 @@ struct TonregalSettingsSection: View {
                     "url": url.trimmingCharacters(in: .whitespaces),
                     "apiKey": key.isEmpty ? NSNull() as Any : key as Any,
                 ])
-                let (answer, response) = try await URLSession.shared.data(for: request)
+                let (answer, response) = try await ServerSession.shared.data(for: request)
                 guard (response as? HTTPURLResponse)?.statusCode == 200 else {
                     throw ServerError(problem: ServerError.text(of: answer))
                 }
@@ -280,7 +280,7 @@ struct TonregalSettingsSection: View {
 
                 var check = URLRequest(url: server.appending(path: "api/tonregal/check"))
                 check.httpMethod = "POST"
-                let (found, _) = try await URLSession.shared.data(for: check)
+                let (found, _) = try await ServerSession.shared.data(for: check)
                 let result = try JSONDecoder().decode(TonregalCheckResult.self, from: found)
                 (message, failed) = Self.text(of: result)
             } catch {

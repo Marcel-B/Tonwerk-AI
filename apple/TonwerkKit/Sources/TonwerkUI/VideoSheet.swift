@@ -375,7 +375,7 @@ struct VideoSheet: View {
             return
         }
         model.player.pause()
-        let player = AVPlayer(url: url)
+        let player = AVPlayer(url: ServerSession.shared.media(url))
         watching = (video.id, player)
         player.play()
     }

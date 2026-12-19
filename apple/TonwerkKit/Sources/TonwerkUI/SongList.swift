@@ -685,7 +685,7 @@ struct CoverView: View {
     var body: some View {
         Group {
             if let server = model.server, let url = song.coverURL(on: server) {
-                AsyncImage(url: url) { image in
+                AsyncImage(url: ServerSession.shared.media(url)) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
                     drawn

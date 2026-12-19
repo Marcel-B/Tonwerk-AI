@@ -135,7 +135,7 @@ public final class Player {
         elapsed = 0
         duration = song.seconds ?? 0
         // The demo server answers through URLSession, which AVPlayer bypasses: its songs play from the bundle.
-        let item = AVPlayerItem(url: DemoServer.playable(song.streamURL(on: server)))
+        let item = AVPlayerItem(url: ServerSession.shared.media(DemoServer.playable(song.streamURL(on: server))))
         player.replaceCurrentItem(with: item)
         listen(to: item)
         activateSession()
@@ -252,7 +252,7 @@ public final class Player {
         coverColour = nil
         guard let server, let url = song.coverURL(on: server) else { return }
         Task {
-            guard let (data, _) = try? await URLSession.shared.data(from: url),
+            guard let (data, _) = try? await ServerSession.shared.data(from: url),
                   let image = PlatformImage(data: data),
                   current?.id == song.id
             else { return }

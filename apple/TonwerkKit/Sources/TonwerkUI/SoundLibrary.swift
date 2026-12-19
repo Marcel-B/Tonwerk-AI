@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import TonwerkKit
 
 /// The synthesizers' sounds as the server keeps them (`logic/synths.ts`): named sounds to reuse, and per track the
 /// sound it was given. Held once by ``AppModel``, so the Logic page and the instruments page play the same state.
@@ -141,7 +142,7 @@ extension AppModel {
     }
 
     private func synthJSON(_ url: URL) async throws -> [[String: Any]] {
-        let (data, response) = try await URLSession.shared.data(from: url)
+        let (data, response) = try await ServerSession.shared.data(from: url)
         guard (response as? HTTPURLResponse)?.statusCode == 200,
               let list = try JSONSerialization.jsonObject(with: data) as? [[String: Any]]
         else { throw ServerError(String(localized: "Die Klänge ließen sich nicht laden.")) }
@@ -155,7 +156,7 @@ extension AppModel {
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
             request.httpBody = try JSONSerialization.data(withJSONObject: body)
         }
-        let (_, response) = try await URLSession.shared.data(for: request)
+        let (_, response) = try await ServerSession.shared.data(for: request)
         guard let status = (response as? HTTPURLResponse)?.statusCode, (200..<300).contains(status) else {
             throw ServerError(String(localized: "Der Klang wurde nicht gespeichert."))
         }

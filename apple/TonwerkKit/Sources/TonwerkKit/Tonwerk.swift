@@ -10,18 +10,22 @@ public struct Tonwerk: Sendable {
     public let api: Client
 
     /// - Parameter server: the server's root, as ``ServerAddress/parse(_:)`` makes it; the paths carry `/api` themselves.
-    public init(server: URL, session: URLSession = .shared) {
+    /// - Parameter login: where the token comes from when the server asks for one (``ServerSession/use(_:credentials:)``).
+    public init(server: URL, session: URLSession = .shared, login: ServerSession = .shared) {
         self.server = server
         api = Client(
             serverURL: server,
             configuration: .tonwerk,
-            transport: URLSessionTransport(configuration: .init(session: session)))
+            transport: URLSessionTransport(configuration: .init(session: session)),
+            middlewares: [AuthorizationMiddleware(session: login)])
     }
 
     /// For tests and previews: the client over another transport.
-    public init(server: URL, transport: any ClientTransport) {
+    public init(server: URL, transport: any ClientTransport, login: ServerSession = .shared) {
         self.server = server
-        api = Client(serverURL: server, configuration: .tonwerk, transport: transport)
+        api = Client(
+            serverURL: server, configuration: .tonwerk, transport: transport,
+            middlewares: [AuthorizationMiddleware(session: login)])
     }
 }
 

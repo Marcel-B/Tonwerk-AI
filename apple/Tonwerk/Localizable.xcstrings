@@ -1854,6 +1854,23 @@
         }
       }
     },
+    "Abmelden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abmelden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out"
+          }
+        }
+      }
+    },
     "Abschnitte" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2687,6 +2704,23 @@
         }
       }
     },
+    "Angemeldet als" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angemeldet als"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signed in as"
+          }
+        }
+      }
+    },
     "Anhalten" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2751,6 +2785,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Create"
+          }
+        }
+      }
+    },
+    "Anmelden" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmelden"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in"
+          }
+        }
+      }
+    },
+    "Anmeldung" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Login"
+          }
+        }
+      }
+    },
+    "Anmeldung abgebrochen." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung abgebrochen."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in cancelled."
+          }
+        }
+      }
+    },
+    "Anmeldung abgelehnt: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anmeldung abgelehnt: %@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign-in refused: %@"
           }
         }
       }
@@ -4693,6 +4795,23 @@
         }
       }
     },
+    "Bitte neu anmelden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bitte neu anmelden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Please sign in again."
+          }
+        }
+      }
+    },
     "Bleistiftskizze" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5594,6 +5713,23 @@
         }
       }
     },
+    "Dein Tonwerk-Server verlangt eine Anmeldung. Sie läuft über deinen Identity Server, wie im Portal." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Tonwerk-Server verlangt eine Anmeldung. Sie läuft über deinen Identity Server, wie im Portal."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Tonwerk server asks you to sign in. It goes through your identity server, as in the portal."
+          }
+        }
+      }
+    },
     "Deine Werke" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5883,6 +6019,23 @@
         }
       }
     },
+    "Der Identity Server antwortet nicht. Ist Tailscale an?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Identity Server antwortet nicht. Ist Tailscale an?"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The identity server does not answer. Is Tailscale on?"
+          }
+        }
+      }
+    },
     "Der Key unter Tonregal:Ingest:Keys:tonwerk-ai in Tonregals appsettings.Production.json. Ohne Adresse ist die Übernahme aus." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6066,6 +6219,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The server does not know this setting yet."
+          }
+        }
+      }
+    },
+    "Der Server sagt nicht, wo man sich anmeldet (%lld)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Server sagt nicht, wo man sich anmeldet (%lld)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The server does not say where to sign in (%lld)."
           }
         }
       }
@@ -6440,6 +6610,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Your Tonwerk server's address, as you open it in the browser."
+          }
+        }
+      }
+    },
+    "Die Anmeldung ist abgelaufen. Bitte neu anmelden." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Anmeldung ist abgelaufen. Bitte neu anmelden."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The login has expired. Please sign in again."
+          }
+        }
+      }
+    },
+    "Die Antwort des Identity Servers passt nicht zur Anmeldung." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Antwort des Identity Servers passt nicht zur Anmeldung."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The identity server's answer does not match the sign-in."
           }
         }
       }
@@ -18833,6 +19037,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Titles"
+          }
+        }
+      }
+    },
+    "Token-Anfrage gescheitert (%lld%@)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token-Anfrage gescheitert (%lld%@)."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Token request failed (%lld%@)."
           }
         }
       }

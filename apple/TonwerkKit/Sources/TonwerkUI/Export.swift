@@ -283,7 +283,7 @@ extension AppModel {
         request.httpMethod = "POST"
         request.setValue("multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = 300
-        let (download, response) = try await URLSession.shared.upload(for: request, from: body)
+        let (download, response) = try await ServerSession.shared.upload(for: request, from: body)
         let http = response as? HTTPURLResponse
         guard http?.statusCode == 200 else {
             throw ServerError(problem: ServerError.text(of: download)

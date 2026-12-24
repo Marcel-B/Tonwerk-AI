@@ -93,6 +93,7 @@ struct SettingsView: View {
             LoginSection()
             if !model.isDemo {
                 TonregalSettingsSection()
+                OnkelBummelSettingsSection()
             }
             #if os(macOS) && canImport(Sparkle)
             UpdateSection()
